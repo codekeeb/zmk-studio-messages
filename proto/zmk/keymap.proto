@@ -339,6 +339,7 @@ message SetRgbRequest {
     optional uint32 effect = 3;       // index into the effect list
     optional uint32 hue = 4;          // 0..359
     optional uint32 speed = 5;        // 0..4
+    optional uint32 rotation = 6;     // 0..3, quarter turns of the directional effects
 }
 
 message LightingState {
@@ -362,6 +363,8 @@ message LightingState {
     bool sleep_available = 15;
     bool sleep_enabled = 16;
     uint32 sleep_minutes = 17;
+
+    uint32 rotation = 18;             // 0..3, quarter turns (0, 90, 180, 270 degrees)
 }
 
 message SetSleepRequest {
