@@ -53,6 +53,12 @@ message Request {
         // Which switches are pressed, by position. Secured: it says what
         // is being typed.
         bool get_key_state = 111;
+        // CODEKEEB PATCH: the customer's own picture for the right
+        // screen. Send every byte with set_oled_chunk, then apply_oled;
+        // get_oled tells how the transfer to the other half is going.
+        SetOledChunkRequest set_oled_chunk = 112;
+        ApplyOledRequest apply_oled = 113;
+        bool get_oled = 114;
     }
 }
 
@@ -84,6 +90,9 @@ message Response {
         DeviceDiag get_diag = 109;
         bool enter_bootloader = 110;
         KeyState get_key_state = 111;
+        bool set_oled_chunk = 112;
+        ApplyOledResponse apply_oled = 113;
+        OledState get_oled = 114;
     }
 }
 
@@ -408,4 +417,35 @@ message KeyState {
     uint32 down_hi = 2;
     uint32 seen_lo = 3;
     uint32 seen_hi = 4;
+}
+
+// CODEKEEB PATCH: frames one after another, 1 bit per pixel, MSB first,
+// 1 = lit, in panel (landscape) coordinates. Sizes come in OledState.
+message SetOledChunkRequest {
+    uint32 offset = 1;
+    bytes data = 2;
+}
+
+message ApplyOledRequest {
+    uint32 count = 1;      // frames; 0 removes the picture
+    uint32 frame_ms = 2;
+    uint32 crc = 3;        // CRC-32 (IEEE) of all the frames
+}
+
+enum ApplyOledResponse {
+    APPLY_OLED_RESP_OK = 0;         // the transfer has started
+    APPLY_OLED_RESP_NO_HALF = 1;    // the other half is not connected
+    APPLY_OLED_RESP_INVALID = 2;    // bad CRC or sizes
+    APPLY_OLED_RESP_BUSY = 3;
+}
+
+message OledState {
+    bool available = 1;
+    uint32 width = 2;
+    uint32 height = 3;
+    uint32 max_frames = 4;
+    uint32 count = 5;      // frames stored, 0 = none
+    uint32 crc = 6;
+    uint32 status = 7;     // 0 idle, 1 sending, 2 sent, 3 failed
+    uint32 progress = 8;   // percent, while sending
 }
