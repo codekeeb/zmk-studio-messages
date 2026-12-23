@@ -45,6 +45,14 @@ message Request {
         uint32 set_wpm_view = 107;
         // Deep sleep: apagado por inactividad, con el plazo en flash.
         SetSleepRequest set_sleep = 108;
+        // CODEKEEB PATCH: diagnostics and firmware update from the web.
+        bool get_diag = 109;
+        // Reboot one half into its UF2 bootloader: 0 = the half that
+        // answers the RPC (central), 1 = the other one.
+        uint32 enter_bootloader = 110;
+        // Which switches are pressed, by position. Secured: it says what
+        // is being typed.
+        bool get_key_state = 111;
     }
 }
 
@@ -73,6 +81,9 @@ message Response {
         bool set_animation = 106;
         bool set_wpm_view = 107;
         bool set_sleep = 108;
+        DeviceDiag get_diag = 109;
+        bool enter_bootloader = 110;
+        KeyState get_key_state = 111;
     }
 }
 
@@ -370,4 +381,31 @@ message LightingState {
 message SetSleepRequest {
     bool enabled = 1;
     uint32 minutes = 2;
+}
+
+// CODEKEEB PATCH: everything support asks a customer for, in one reply.
+message DeviceDiag {
+    string model = 1;                  // e.g. "corne-v3-choc"
+    string version = 2;                // firmware version, e.g. "1.1.0"
+    uint32 uptime_s = 3;
+    uint32 battery = 4;                // central, percent
+    bool peripheral_connected = 5;
+    bool peripheral_battery_known = 6;
+    uint32 peripheral_battery = 7;     // percent
+    uint32 output = 8;                 // 0 = USB, 1 = Bluetooth
+    uint32 bt_profile = 9;             // active profile, 0-based
+    uint32 bt_profile_count = 10;
+    uint32 bt_paired_mask = 11;        // bit n = profile n has a bond
+    uint32 bt_connected_mask = 12;     // bit n = profile n is connected
+    uint32 reset_reason = 13;          // raw nRF52 RESETREAS of this boot
+}
+
+// Bit n of the 64-bit masks = key position n. `seen` collects every
+// position pressed since the previous get_key_state, so a quick tap
+// between two polls is not lost.
+message KeyState {
+    uint32 down_lo = 1;
+    uint32 down_hi = 2;
+    uint32 seen_lo = 3;
+    uint32 seen_hi = 4;
 }

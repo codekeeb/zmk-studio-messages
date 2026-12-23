@@ -4,3 +4,6 @@ zmk.keymap.SetLayerPropsRequest.name max_size:@CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_
 # 32 steps max x 5 bytes = 160; the firmware clamps to its own
 # ZMK_DMAC_MAX_STEPS, so this is just the wire ceiling.
 zmk.keymap.SetMacroRequest.steps max_size:160
+# CODEKEEB PATCH: diagnostics strings, stored inline (no encode callback).
+zmk.keymap.DeviceDiag.model max_size:24
+zmk.keymap.DeviceDiag.version max_size:16
