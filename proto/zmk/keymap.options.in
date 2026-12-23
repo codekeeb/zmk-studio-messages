@@ -9,3 +9,6 @@ zmk.keymap.DeviceDiag.model max_size:24
 zmk.keymap.DeviceDiag.version max_size:16
 # CODEKEEB PATCH: piece of the picture for the right screen.
 zmk.keymap.SetOledChunkRequest.data max_size:96
+# CODEKEEB PATCH: 60 keys at most, plus the LEDs under no key.
+zmk.keymap.SetKeyColorsRequest.colors max_size:64
+zmk.keymap.KeyColors.colors max_size:64

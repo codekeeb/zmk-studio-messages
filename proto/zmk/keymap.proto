@@ -59,6 +59,9 @@ message Request {
         SetOledChunkRequest set_oled_chunk = 112;
         ApplyOledRequest apply_oled = 113;
         bool get_oled = 114;
+        // CODEKEEB PATCH: a colour for each key of each layer.
+        SetKeyColorsRequest set_key_colors = 115;
+        uint32 get_key_colors = 116;    // layer id
     }
 }
 
@@ -93,6 +96,8 @@ message Response {
         bool set_oled_chunk = 112;
         ApplyOledResponse apply_oled = 113;
         OledState get_oled = 114;
+        SetKeyColorsResponse set_key_colors = 115;
+        KeyColors get_key_colors = 116;
     }
 }
 
@@ -407,6 +412,8 @@ message DeviceDiag {
     uint32 bt_paired_mask = 11;        // bit n = profile n has a bond
     uint32 bt_connected_mask = 12;     // bit n = profile n is connected
     uint32 reset_reason = 13;          // raw nRF52 RESETREAS of this boot
+    uint32 battery_mv = 14;            // central, last good reading; 0 = none yet
+    bool charging = 15;                // central, has USB power
 }
 
 // Bit n of the 64-bit masks = key position n. `seen` collects every
@@ -448,4 +455,24 @@ message OledState {
     uint32 crc = 6;
     uint32 status = 7;     // 0 idle, 1 sending, 2 sent, 3 failed
     uint32 progress = 8;   // percent, while sending
+}
+
+// CODEKEEB PATCH: one byte per key position, plus a last one for the LEDs
+// that belong to no key. 0 = whatever the effect paints, 1 = off,
+// 2 = white, 3..254 = hue, evenly spread over the circle.
+message SetKeyColorsRequest {
+    uint32 layer_id = 1;
+    bytes colors = 2;
+}
+
+enum SetKeyColorsResponse {
+    SET_KEY_COLORS_RESP_OK = 0;
+    SET_KEY_COLORS_RESP_NO_HALF = 1;    // the other half is not connected
+    SET_KEY_COLORS_RESP_INVALID = 2;
+}
+
+message KeyColors {
+    uint32 layer_id = 1;
+    bytes colors = 2;
+    uint32 max_layers = 3;
 }
