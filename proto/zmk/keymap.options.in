@@ -7,6 +7,7 @@ zmk.keymap.SetMacroRequest.steps max_size:160
 # CODEKEEB PATCH: diagnostics strings, stored inline (no encode callback).
 zmk.keymap.DeviceDiag.model max_size:24
 zmk.keymap.DeviceDiag.version max_size:16
+zmk.keymap.DeviceDiag.peripheral_version max_size:16
 # CODEKEEB PATCH: piece of the picture for the right screen.
 zmk.keymap.SetOledChunkRequest.data max_size:96
 # CODEKEEB PATCH: 60 keys at most, plus the LEDs under no key.

@@ -414,6 +414,7 @@ message DeviceDiag {
     uint32 reset_reason = 13;          // raw nRF52 RESETREAS of this boot
     uint32 battery_mv = 14;            // central, last good reading; 0 = none yet
     bool charging = 15;                // central, has USB power
+    string peripheral_version = 16;    // firmware of the other half; empty = not known yet
 }
 
 // Bit n of the 64-bit masks = key position n. `seen` collects every
